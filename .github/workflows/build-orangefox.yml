@@ -66,7 +66,10 @@ jobs:
           sudo apt-get install -y pigz
           MK="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/build/make/core/Makefile"
           sed -i 's|^COMPRESSION_COMMAND := \$(MINIGZIP)|COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c|' "$MK"
-          grep -n "COMPRESSION_COMMAND := /usr/bin/pigz" "$MK"
+          # Match stock boot_a_backup.img BootHdr v2 metadata (os=12.0.0, patch=2025-01) while prop.default keeps 2099-12-31
+          sed -i 's/--os_version \$(PLATFORM_VERSION)/--os_version 12.0.0/g' "$MK"
+          sed -i 's/--os_patch_level \$(PLATFORM_SECURITY_PATCH)/--os_patch_level 2025-01/g' "$MK"
+          grep -n -E "COMPRESSION_COMMAND := /usr/bin/pigz|--os_version|--os_patch_level" "$MK"
           # Ensure twrpfastboot=1 isn't injected into recovery-as-boot cmdline (match stock boot_a cmdline)
           grep -rl "twrpfastboot=1" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/bootable" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/vendor" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/build" 2>/dev/null | xargs -r sed -i 's/twrpfastboot=1//g' || true
 
@@ -117,11 +120,41 @@ jobs:
           fi
           SIZE=$(stat -c%s "$BOOT_IMG")
           LIMIT=33554432
-          echo "boot.img size: $SIZE bytes (partition limit: $LIMIT bytes)"
-          if [ "$SIZE" -gt "$LIMIT" ]; then
-            echo "ERROR: boot.img exceeds 32MB boot partition limit!"
+          MAGISK_SAFE_LIMIT=32450000
+          echo "boot.img size: $SIZE bytes (partition limit: $LIMIT, Magisk-safe limit: $MAGISK_SAFE_LIMIT)"
+          if [ "$SIZE" -gt "$MAGISK_SAFE_LIMIT" ]; then
+            echo "ERROR: boot.img ($SIZE B) leaves insufficient headroom (<1.1MB) for Magisk 30.7 inside 32MB partition!"
             exit 1
           fi
+          python3 - "$BOOT_IMG" <<'PYEOF'
+import sys, struct, gzip
+with open(sys.argv[1], 'rb') as f:
+    hdr = f.read(1660)
+    ksize, _, rsize, _, _, _, _, psize, hver, osv = struct.unpack('<10I', hdr[8:48])
+    osv_ver = osv >> 11
+    patch = osv & 0x7ff
+    print(f"BootHdr v{hver}: os={(osv_ver>>14)&0x7f}.{(osv_ver>>7)&0x7f}.{osv_ver&0x7f}, patch={((patch>>4)+2000):04d}-{(patch&0xf):02d}")
+    f.seek((1 + (ksize + psize - 1) // psize) * psize)
+    raw = gzip.decompress(f.read(rsize))
+pos, found = 0, {}
+while pos + 110 <= len(raw) and raw[pos:pos+6] == b'070701':
+    h = raw[pos:pos+110].decode('ascii')
+    fsize = int(h[54:62], 16)
+    nsize = int(h[94:102], 16)
+    ns = pos + 110
+    name = raw[ns:ns+nsize-1].decode('utf-8', 'replace')
+    ds = (ns + nsize + 3) & ~3
+    if name == 'TRAILER!!!': break
+    if name in ('system/bin/init', 'vendor/app/mcRegistry/0706000000000000000000000000004d.tlbin', 'vendor/lib64/libMcClient.so'):
+        found[name] = raw[ds:ds+fsize]
+    pos = (ds + fsize + 3) & ~3
+init_data = found.get('system/bin/init', b'')
+assert init_data and b'UPX!' not in init_data and b'/system/bin/init' in init_data, f"Invalid init for Magisk! len={len(init_data)}"
+tlbin = found.get('vendor/app/mcRegistry/0706000000000000000000000000004d.tlbin', b'')
+assert len(tlbin) == 164363, f"Expected stock 164363B tlbin, got {len(tlbin)}"
+assert 'vendor/lib64/libMcClient.so' in found, "Missing vendor/lib64/libMcClient.so!"
+print(f"VERIFIED: init={len(init_data)}B (raw, Magisk-ready), tlbin={len(tlbin)}B, libMcClient={len(found['vendor/lib64/libMcClient.so'])}B")
+PYEOF
           mkdir -p "$GITHUB_WORKSPACE/release"
           cp -v "$OUT"/OrangeFox-*.zip "$GITHUB_WORKSPACE/release/" 2>/dev/null || true
           cp -v "$OUT"/OrangeFox-*.img "$GITHUB_WORKSPACE/release/" 2>/dev/null || true

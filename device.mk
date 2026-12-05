@@ -29,7 +29,21 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_TARGET_VNDK_VERSION := 30
 
 # API
-PRODUCT_SHIPPING_API_LEVEL := 30
+PRODUCT_SHIPPING_API_LEVEL := 31
+
+# Trustonic TEE, FBE crypto & Asia/Jakarta (WIB) properties
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.hardware.kmsetkey=trustonic \
+    ro.hardware.gatekeeper=trustonic \
+    ro.hardware.paytrigger=trustonic \
+    ro.mtk_trustonic_tee_support=1 \
+    ro.vendor.mtk_trustonic_tee_support=1 \
+    ro.hardware=mt6765 \
+    ro.mediatek.platform=MT6765 \
+    ro.crypto.support_metadata_encrypt=true \
+    ro.crypto.volume.filenames_mode=aes-256-cts \
+    ro.virtual_ab.enabled=true \
+    persist.sys.timezone=Asia/Jakarta
 
 # Health HAL
 PRODUCT_PACKAGES += \

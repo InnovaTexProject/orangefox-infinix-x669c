@@ -115,16 +115,16 @@ BOARD_USES_METADATA_PARTITION := true
 BOARD_ROOT_EXTRA_FOLDERS += metadata
 
 
-# Hack: prevent anti rollback (match stock XOS 2025-01-05 for Keymaster TEE decrypt)
+# Hack: prevent anti rollback (match boot_a_backup 2099-12-31 for Trustonic Keymaster TEE decrypt)
 # Encryption
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 TW_USE_FSCRYPT_POLICY := 2
 PLATFORM_VERSION := 16.1.0
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
-PLATFORM_SECURITY_PATCH := 2025-01-05
+PLATFORM_SECURITY_PATCH := 2099-12-31
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
-VENDOR_SECURITY_PATCH := 2025-01-05
+VENDOR_SECURITY_PATCH := 2099-12-31
 # Properties
 
 TARGET_RECOVERY_DEVICE_MODULES += \
@@ -164,7 +164,6 @@ TW_INCLUDE_REPACKTOOLS := true
 
 # EXclude feature for more space boot ramdisk
 TW_EXCLUDE_MTP := true
-TW_EXCLUDE_TZDATA := true
 TW_EXCLUDE_LPDUMP := true
 TW_EXCLUDE_FB2PNG := true
 TW_EXCLUDE_SUPERSU := true

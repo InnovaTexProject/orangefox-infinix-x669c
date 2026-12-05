@@ -55,6 +55,15 @@ jobs:
           rm -rf "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/.repo"
           df -h
 
+      - name: Patch upstream OrangeFox TW_EXCLUDE_MTP header bug
+        run: |
+          PM="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/bootable/recovery/partitionmanager.cpp"
+          if [ -f "$PM" ] && ! grep -q "private/android_filesystem_config.h" "$PM"; then
+            sed -i 's|#include <stdio.h>|#include <stdio.h>\n#include <private/android_filesystem_config.h>|' "$PM"
+            echo "Patched partitionmanager.cpp with <private/android_filesystem_config.h>"
+            grep -n "android_filesystem_config.h" "$PM"
+          fi
+
       - name: Install Infinix X669C device tree
         run: |
           DEST="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/device/infinix/X669C"

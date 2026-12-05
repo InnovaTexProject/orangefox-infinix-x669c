@@ -179,6 +179,6 @@ TW_EXCLUDE_NANO := true
 TW_EXCLUDE_TWRPAPP := true
 TW_EXCLUDE_PYTHON := true
 
-# Debug
-TWRP_INCLUDE_LOGCAT := true
-TARGET_USES_LOGD := true
+# Debug (disabled to leave ~1MB Magisk headroom in 32MB boot partition; /tmp/recovery.log & dmesg still active)
+TWRP_INCLUDE_LOGCAT := false
+TARGET_USES_LOGD := false

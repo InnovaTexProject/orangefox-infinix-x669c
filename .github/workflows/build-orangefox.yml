@@ -67,6 +67,8 @@ jobs:
           MK="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/build/make/core/Makefile"
           sed -i 's|^COMPRESSION_COMMAND := \$(MINIGZIP)|COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c|' "$MK"
           grep -n "COMPRESSION_COMMAND := /usr/bin/pigz" "$MK"
+          # Ensure twrpfastboot=1 isn't injected into recovery-as-boot cmdline (match stock boot_a cmdline)
+          grep -rl "twrpfastboot=1" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/bootable" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/vendor" "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/build" 2>/dev/null | xargs -r sed -i 's/twrpfastboot=1//g' || true
 
       - name: Install Infinix X669C device tree
         run: |

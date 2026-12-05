@@ -1,7 +1,17 @@
+# Android fstab file.
+# The filesystem that contains the filesystem checker binary (typically /system) cannot
+# specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+
+#<src>				<mnt_point>		<type>		<mnt_flags and options>															<fs_mgr_flags>
+# Logical partitions
 system                                     		/system                ext4                ro wait,slotselect,logical
+system                                     		/system                erofs                ro wait,slotselect,logical
 system_ext                                     		/system_ext                ext4                ro wait,slotselect,logical
+system_ext                                     		/system_ext                erofs                ro wait,slotselect,logical
 vendor                                     		/vendor                ext4                ro wait,slotselect,logical
+vendor                                     		/vendor                erofs                ro wait,slotselect,logical
 product                                    		/product               ext4                ro wait,slotselect,logical
+product                                    		/product               erofs                ro wait,slotselect,logical
 
 /dev/block/platform/bootdevice/by-name/md_udc           /metadata	       ext4	          noatime,nosuid,nodev,discard                 wait,check,formattable,first_stage_mount
 /dev/block/platform/bootdevice/by-name/userdata /data f2fs noatime,nosuid,nodev,discard,noflush_merge,reserve_root=134217,resgid=1065,inlinecrypt,tran_gc latemount,wait,check,quota,reservedsize=128M,formattable,resize,checkpoint=fs,fileencryption=aes-256-xts:aes-256-cts:v2,keydirectory=/metadata/vold/metadata_encryption

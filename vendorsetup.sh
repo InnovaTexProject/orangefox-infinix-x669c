@@ -12,11 +12,13 @@ export OF_USE_MAGISKBOOT=1
 export OF_USE_MAGISKBOOT_FOR_ALL_PATCHES=1
 export OF_ALLOW_DISABLE_NAVBAR=0
 
-# Display geometry (720x1612 with waterdrop notch)
-export OF_SCREEN_H=1612
-export OF_STATUS_H=80
-export OF_STATUS_INDENT_LEFT=48
-export OF_STATUS_INDENT_RIGHT=48
+# Display geometry (physical 720x1612 scaled 1.5x to OrangeFox 1080-wide canvas)
+export OF_SCREEN_H=2418
+export OF_STATUS_H=120
+export OF_STATUS_INDENT_LEFT=72
+export OF_STATUS_INDENT_RIGHT=72
+export OF_CLOCK_POS=2
+export OF_HIDE_NOTCH=0
 
 # Full-Feature strategy for 32MB boot partition:
 # 1. Offload extra CLI binaries (tar, sed, nano, xz, lz4, zstd, etc.) to /sdcard/Fox via installer zip

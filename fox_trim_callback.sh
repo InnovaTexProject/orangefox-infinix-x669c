@@ -14,9 +14,13 @@ if [ -d "$RAMDISK/twres/languages" ]; then
     find "$RAMDISK/twres/languages" -type f -name '*.xml' ! -name 'en.xml' ! -name 'id.xml' -delete
 fi
 
-# 2. Swap 2026 InterDisplay fonts -> Roboto in theme XMLs and drop unused TTFs (~806KB raw saved)
+# 2. Set default theme to Dark.xml (anti-glare) & swap 2026 InterDisplay fonts -> Roboto (~806KB raw saved)
 TWRES="$RAMDISK/twres"
 if [ -d "$TWRES" ]; then
+    if [ -f "$TWRES/themes/styles/Dark.xml" ]; then
+        cp -f "$TWRES/themes/styles/Dark.xml" "$TWRES/themes/style.xml"
+        echo "-- [InnovaTex] Default UI theme set to Dark.xml"
+    fi
     find "$TWRES" -type f -name '*.xml' -exec sed -i 's/InterDisplay/Roboto/g' {} +
     rm -f "$TWRES/fonts/InterDisplay-Medium.ttf" "$TWRES/fonts/InterDisplay-Regular.ttf"
     sed -i '/InterDisplay/d' "$TWRES/resources/images.xml" 2>/dev/null || true

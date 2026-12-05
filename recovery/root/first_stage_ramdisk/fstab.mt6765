@@ -7,16 +7,22 @@
 # 1 "vendor/mediatek/proprietary/hardware/fstab/mt6765/fstab.in.mt6765" 2
 # 143 "vendor/mediatek/proprietary/hardware/fstab/mt6765/fstab.in.mt6765"
 system /system ext4 ro wait,avb=vbmeta_system,logical,first_stage_mount,avb_keys=/avb/q-gsi.avbpubkey:/avb/r-gsi.avbpubkey:/avb/s-gsi.avbpubkey,slotselect
+system /system erofs ro wait,avb=vbmeta_system,logical,first_stage_mount,avb_keys=/avb/q-gsi.avbpubkey:/avb/r-gsi.avbpubkey:/avb/s-gsi.avbpubkey,slotselect
 
 
 system_ext /system_ext ext4 ro wait,avb,logical,first_stage_mount,slotselect
+system_ext /system_ext erofs ro wait,avb,logical,first_stage_mount,slotselect
 
 
 
 vendor /vendor ext4 ro wait,avb,logical,first_stage_mount,slotselect
+vendor /vendor erofs ro wait,avb,logical,first_stage_mount,slotselect
 
 
 product /product ext4 ro wait,avb,logical,first_stage_mount,slotselect
+# 172 "vendor/mediatek/proprietary/hardware/fstab/mt6765/fstab.in.mt6765"
+/dev/block/platform/bootdevice/by-name/md_udc /metadata ext4 noatime,nosuid,nodev,discard wait,check,formattable,first_stage_mount
+product /product erofs ro wait,avb,logical,first_stage_mount,slotselect
 # 172 "vendor/mediatek/proprietary/hardware/fstab/mt6765/fstab.in.mt6765"
 /dev/block/platform/bootdevice/by-name/md_udc /metadata ext4 noatime,nosuid,nodev,discard wait,check,formattable,first_stage_mount
 

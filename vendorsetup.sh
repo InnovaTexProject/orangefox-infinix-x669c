@@ -1,4 +1,4 @@
-# OrangeFox R12.0 (fox_12.1) build flags for Infinix HOT 30i (X669C / MT6765)
+# OrangeFox R12.0 (fox_12.1) FULL-FEATURE build flags for Infinix HOT 30i (X669C / MT6765)
 export FOX_AB_DEVICE=1
 export OF_MAINTAINER="InnovaTex"
 export OF_FLASHLIGHT_ENABLE=0
@@ -16,15 +16,18 @@ export OF_STATUS_H=80
 export OF_STATUS_INDENT_LEFT=48
 export OF_STATUS_INDENT_RIGHT=48
 
-# Mandatory size reduction to fit 32MB (33,484,800 bytes) boot partition + Magisk headroom
+# Full-Feature strategy for 32MB boot partition:
+# 1. Offload extra CLI binaries (tar, sed, nano, xz, lz4, zstd, etc.) to /sdcard/Fox via installer zip
+# 2. Keep UPX binary compression + trim only redundant decorative fonts (keep Roboto)
+# 3. Kernel + ramdisk both Zopfli-compressed (pigz -11, 100% standard GZIP) in CI workflow
+export FOX_CUSTOM_BINS_TO_SDCARD=1
+export FOX_USE_TAR_BINARY=1
+export FOX_USE_SED_BINARY=1
+export FOX_USE_XZ_UTILS=1
+export FOX_USE_LZ4_BINARY=1
+export FOX_USE_ZSTD_BINARY=1
+export FOX_USE_NANO_EDITOR=1
+export FOX_COMPRESS_EXECUTABLES=1
 export FOX_EXTREME_SIZE_REDUCTION=1
-export FOX_DRASTIC_SIZE_REDUCTION=1
-export FOX_VANILLA_BUILD=1
-export FOX_ENABLE_APP_MANAGER=0
 export FOX_DELETE_AROMAFM=1
-export FOX_DELETE_INITD_ADDON=1
 export FOX_DELETE_MAGISK_ADDON=1
-export FOX_USE_NANO_EDITOR=0
-export FOX_REMOVE_AAPT=1
-export FOX_REMOVE_BASH=1
-export FOX_REMOVE_ZIP_BINARY=1

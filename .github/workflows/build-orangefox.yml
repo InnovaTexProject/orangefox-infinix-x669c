@@ -55,7 +55,7 @@ jobs:
           rm -rf "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/.repo"
           df -h
 
-      - name: Patch upstream OrangeFox TW_EXCLUDE_MTP header bug
+      - name: Patch upstream OrangeFox TW_EXCLUDE_MTP header & Zopfli ramdisk compressor
         run: |
           PM="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/bootable/recovery/partitionmanager.cpp"
           if [ -f "$PM" ] && ! grep -q "private/android_filesystem_config.h" "$PM"; then
@@ -63,6 +63,10 @@ jobs:
             echo "Patched partitionmanager.cpp with <private/android_filesystem_config.h>"
             grep -n "android_filesystem_config.h" "$PM"
           fi
+          sudo apt-get install -y pigz
+          MK="$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}/build/make/core/Makefile"
+          sed -i 's|^COMPRESSION_COMMAND := \$(MINIGZIP)|COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c|' "$MK"
+          grep -n "COMPRESSION_COMMAND := /usr/bin/pigz" "$MK"
 
       - name: Install Infinix X669C device tree
         run: |
@@ -86,6 +90,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}"
           set +e
           export ALLOW_MISSING_DEPENDENCIES=true
+          export TEMPORARY_DISABLE_PATH_RESTRICTIONS=true
           export FOX_BUILD_TYPE="${{ inputs.BUILD_TYPE }}"
           export LC_ALL="C"
           source device/infinix/X669C/vendorsetup.sh

@@ -66,12 +66,19 @@ jobs:
       - name: Build OrangeFox bootimage
         run: |
           cd "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}"
+          set +e
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_TYPE="${{ inputs.BUILD_TYPE }}"
           export LC_ALL="C"
           source device/infinix/X669C/vendorsetup.sh
           source build/envsetup.sh
           lunch twrp_X669C-eng
+          LUNCH_RC=$?
+          set -e
+          if [ "$LUNCH_RC" -ne 0 ]; then
+            echo "ERROR: lunch twrp_X669C-eng failed with exit code $LUNCH_RC"
+            exit "$LUNCH_RC"
+          fi
           mka adbd bootimage -j"$(nproc --all)"
 
       - name: Verify boot.img size and artifacts

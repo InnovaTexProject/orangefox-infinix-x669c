@@ -90,7 +90,6 @@ jobs:
           cd "$GITHUB_WORKSPACE/work/fox_${{ inputs.MANIFEST_BRANCH }}"
           set +e
           export ALLOW_MISSING_DEPENDENCIES=true
-          export TEMPORARY_DISABLE_PATH_RESTRICTIONS=true
           export FOX_BUILD_TYPE="${{ inputs.BUILD_TYPE }}"
           export LC_ALL="C"
           source device/infinix/X669C/vendorsetup.sh

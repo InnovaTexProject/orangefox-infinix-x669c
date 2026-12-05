@@ -17,7 +17,10 @@ export OF_STATUS_INDENT_LEFT=48
 export OF_STATUS_INDENT_RIGHT=48
 
 # Mandatory size reduction to fit 32MB (33,484,800 bytes) boot partition + Magisk headroom
+export FOX_EXTREME_SIZE_REDUCTION=1
 export FOX_DRASTIC_SIZE_REDUCTION=1
+export FOX_VANILLA_BUILD=1
+export FOX_ENABLE_APP_MANAGER=0
 export FOX_DELETE_AROMAFM=1
 export FOX_DELETE_INITD_ADDON=1
 export FOX_DELETE_MAGISK_ADDON=1

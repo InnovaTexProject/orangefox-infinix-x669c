@@ -1,6 +1,8 @@
 # OrangeFox R12.0 (fox_12.1) FULL-FEATURE build flags for Infinix HOT 30i (X669C / MT6765)
 export FOX_AB_DEVICE=1
 export OF_MAINTAINER="InnovaTex"
+export OF_TARGET_DEVICES="X669C,Infinix-X669C,tssi_64_infinix"
+export FOX_LOCAL_CALLBACK_SCRIPT="device/infinix/X669C/fox_trim_callback.sh"
 export OF_FLASHLIGHT_ENABLE=0
 export OF_NO_ADDITIONAL_MIUI_PROPS_CHECK=1
 export OF_NO_TREBLE_COMPATIBILITY_CHECK=1

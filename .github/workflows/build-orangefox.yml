@@ -70,6 +70,15 @@ jobs:
           mkdir -p "$(dirname "$DEST")"
           cp -a "$GITHUB_WORKSPACE/device_tree" "$DEST"
           rm -rf "$DEST/.git" "$DEST/.github"
+          # Recompress stock kernel with zopfli (pigz -11): same gzip format, smaller size
+          sudo apt-get install -y pigz
+          cd "$DEST/prebuilt"
+          ORIG=$(stat -c%s kernel)
+          gzip -dc kernel > Image.raw
+          pigz -11 -n -c Image.raw > kernel.zopfli
+          cmp <(gzip -dc kernel.zopfli) Image.raw
+          mv kernel.zopfli kernel && rm -f Image.raw
+          echo "kernel: $ORIG -> $(stat -c%s kernel) bytes"
           ls -la "$DEST" "$DEST/prebuilt"
 
       - name: Build OrangeFox bootimage

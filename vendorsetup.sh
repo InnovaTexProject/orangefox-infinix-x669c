@@ -16,7 +16,12 @@ export OF_STATUS_H=80
 export OF_STATUS_INDENT_LEFT=48
 export OF_STATUS_INDENT_RIGHT=48
 
-# Keep bootimage <= 32MB (33,554,432 bytes)
+# Mandatory size reduction to fit 32MB (33,484,800 bytes) boot partition + Magisk headroom
+export FOX_DRASTIC_SIZE_REDUCTION=1
 export FOX_DELETE_AROMAFM=1
+export FOX_DELETE_INITD_ADDON=1
+export FOX_DELETE_MAGISK_ADDON=1
 export FOX_USE_NANO_EDITOR=0
 export FOX_REMOVE_AAPT=1
+export FOX_REMOVE_BASH=1
+export FOX_REMOVE_ZIP_BINARY=1

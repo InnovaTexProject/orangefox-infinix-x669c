@@ -7,7 +7,8 @@
 Automated GitHub Actions device tree and builder for **OrangeFox Recovery R12.0 (`fox_12.1`)** and **TWRP 12.1 Unofficial** targeting **Infinix HOT 30i (`X669C` / MediaTek Helio G37 `mt6765` / `CY-X669C-H6127`)**.
 
 ## Hardware & Build Architecture
-- **Device:** Infinix HOT 30i (`X669C`, `CY-X669C-H6127`, Android 12 / XOS 10.6 `250121V700`)
+- **Device:** Infinix HOT 30i (`X669C` / `CY-X669C-H6127`)
+- **Tested Firmware:** `X669C-H6127AgAhAxAyBcBdBeBfBg-S-GL-250122V1402` (`XOS 12.0` / `xos12.0.0`, Android 12 `SP1A.210812.016`, Security Patch `2025-01`)
 - **SoC & Arch:** MediaTek Helio G37 (`mt6765`), `arm64-v8a`
 - **Boot Partition Layout:** `recovery-as-boot` (A/B slots, `32 MB` / `33,554,432` bytes hard limit)
 - **Boot Image Format:** Android Boot Header v2, Page Size `2048`, `os_version=12.0.0`, `os_patch_level=2025-01`, Zopfli GZIP ramdisk (`CONFIG_RD_GZIP=y`)

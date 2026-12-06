@@ -222,7 +222,7 @@ jobs:
           import sys, re
           p = sys.argv[1]
           txt = open(p).read()
-          txt = re.sub(r'^COMPRESSION_COMMAND\s*:=.*$', 'COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c', txt, count=1, flags=re.M)
+          txt = re.sub(r'^COMPRESSION_COMMAND\s*:=.*$', 'COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c', txt, flags=re.M)
           needle = 'Making uncompressed recovery ramdisk'
           assert needle in txt, f"Missing '{needle}' in {p}"
           lines, out, hooked = txt.splitlines(True), [], False
@@ -236,8 +236,8 @@ jobs:
           PYEOF
           sed -i 's/--os_version \$(PLATFORM_VERSION_LAST_STABLE)/--os_version 12.0.0/g; s/--os_version \$(PLATFORM_VERSION)/--os_version 12.0.0/g' "$MK"
           sed -i 's/--os_patch_level \$(PLATFORM_SECURITY_PATCH)/--os_patch_level 2025-01/g' "$MK"
-          grep -n -E "COMPRESSION_COMMAND := /usr/bin/pigz|fox_trim_callback|--os_version|--os_patch_level" "$MK"
-          grep -rl "twrpfastboot=1" "$ROOT/bootable" "$ROOT/build" 2>/dev/null | xargs -r sed -i 's/twrpfastboot=1//g' || true
+          grep -n -E "COMPRESSION_COMMAND|fox_trim_callback|--os_version|--os_patch_level" "$MK"
+          grep -rl "twrpfastboot=1" "$ROOT/bootable" "$ROOT/vendor" "$ROOT/build" 2>/dev/null | xargs -r sed -i 's/twrpfastboot=1//g' || true
 
       - name: Install Infinix X669C device tree
         run: |

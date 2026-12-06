@@ -47,16 +47,18 @@ if [ "$STAGE" = "--first-call" ]; then
         "$RAMDISK/system/etc/vintf/compatibility_matrix.4.xml" \
         "$RAMDISK/system/etc/vintf/compatibility_matrix.6.xml"
 
-    # 5. For standalone TWRP builds: UPX-pack heavy non-init ELF tools (NEVER touch init/linker/TEE)
-    if [ "${TWRP_TRIM_UPX:-0}" = "1" ] && command -v upx >/dev/null 2>&1; then
-        echo "-- [InnovaTex] UPX-packing heavy non-init TWRP binaries..."
+    # 5. For standalone TWRP builds: UPX-pack heavy non-init ELF tools via absolute /usr/bin/upx (bypass Soong PATH_Tools)
+    UPX_BIN="/usr/bin/upx"
+    [ -x "$UPX_BIN" ] || UPX_BIN="$(command -v upx 2>/dev/null || true)"
+    if [ "${TWRP_TRIM_UPX:-0}" = "1" ] && [ -n "$UPX_BIN" ]; then
+        echo "-- [InnovaTex] UPX-packing heavy non-init TWRP binaries using $UPX_BIN..."
         for bin in \
             recovery update_engine_sideload adbd keystore2 fastbootd minadbd \
             fsck.f2fs sload_f2fs e2fsck make_f2fs sgdisk toybox sh \
             avbctl hwservicemanager keystore_cli_v2 exfat-fuse toolbox; do
             f="$RAMDISK/system/bin/$bin"
             if [ -f "$f" ] && [ ! -L "$f" ]; then
-                upx --lzma "$f" >/dev/null 2>&1 || true
+                "$UPX_BIN" --lzma "$f" >/dev/null 2>&1 || true
             fi
         done
     fi

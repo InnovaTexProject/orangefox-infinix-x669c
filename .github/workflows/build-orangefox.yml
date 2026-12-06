@@ -155,8 +155,11 @@ jobs:
           PYEOF
           mkdir -p "$GITHUB_WORKSPACE/release"
           cp -v "$OUT"/OrangeFox-*.zip "$GITHUB_WORKSPACE/release/" 2>/dev/null || true
-          cp -v "$OUT"/OrangeFox-*.img "$GITHUB_WORKSPACE/release/" 2>/dev/null || true
-          cp -v "$BOOT_IMG" "$GITHUB_WORKSPACE/release/OrangeFox-R12.0-X669C-boot.img"
+          if ls "$OUT"/OrangeFox-*.img >/dev/null 2>&1; then
+            cp -v "$OUT"/OrangeFox-*.img "$GITHUB_WORKSPACE/release/"
+          else
+            cp -v "$BOOT_IMG" "$GITHUB_WORKSPACE/release/OrangeFox-R12.0-Unofficial-X669C.img"
+          fi
 
       - name: Upload OrangeFox Artifacts
         uses: actions/upload-artifact@v4
@@ -341,9 +344,12 @@ jobs:
           name: OrangeFox R12.0 + TWRP 12.1 Unofficial (Infinix X669C) - Build #${{ github.run_number }}
           files: release_all/*
           body: |
-            ## Infinix HOT 30i (`X669C` / `CY-X669C-H6127`) Recovery Builds (#${{ github.run_number }})
+            > **DWYOR (Do With Your Own Risk):** Flashing unofficial recovery/boot images carries risk of bootloop or data loss. Always back up `boot`, `vbmeta`, `nvram`, and `nvdata` first.
+
+            ## Infinix HOT 30i (`X669C` / `CY-X669C-H6127`) Unofficial Recovery Builds (#${{ github.run_number }})
             - **Target:** `${{ inputs.BUILD_TARGET }}`
+            - **Partition Layout:** `recovery-as-boot` (A/B slots, `32 MB` limit)
             - **Kernel & DTB:** Stock `4.19.191` (`BootHdr v2`, `os=12.0.0`, `patch=2025-01`, Zopfli GZIP)
-            - **Magisk & TEE:** Uncompressed `system/bin/init` + Stock `250121V700` Trustonic Keymaster TA
+            - **Magisk & TEE:** Uncompressed `system/bin/init` + Stock `250121V700` Trustonic Keymaster TA (`07060000...4d.tlbin`) + `libMcClient.so`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

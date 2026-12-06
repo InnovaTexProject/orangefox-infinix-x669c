@@ -187,7 +187,7 @@ jobs:
       - name: Setup build environment & repo tool
         run: |
           sudo apt-get update
-          sudo apt-get install -y git aria2 ccache curl zip unzip lz4 zstd bc bison flex libssl-dev python3 python-is-python3 pigz
+          sudo apt-get install -y git aria2 ccache curl zip unzip lz4 zstd bc bison flex libssl-dev python3 python-is-python3 pigz upx-ucl
           git config --global user.name "InnovaTex"
           git config --global user.email "innovatex@users.noreply.github.com"
           git config --global color.ui false
@@ -218,9 +218,25 @@ jobs:
             sed -i 's|#include <stdio.h>|#include <stdio.h>\n#include <private/android_filesystem_config.h>|' "$PM"
           fi
           MK="$ROOT/build/make/core/Makefile"
-          sed -i 's|^COMPRESSION_COMMAND := \$(MINIGZIP)|COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c|' "$MK"
-          sed -i 's/--os_version \$(PLATFORM_VERSION)/--os_version 12.0.0/g' "$MK"
+          python3 - "$MK" <<'PYEOF'
+          import sys, re
+          p = sys.argv[1]
+          txt = open(p).read()
+          txt = re.sub(r'^COMPRESSION_COMMAND\s*:=.*$', 'COMPRESSION_COMMAND := /usr/bin/pigz -11 -n -c', txt, count=1, flags=re.M)
+          needle = 'Making uncompressed recovery ramdisk'
+          assert needle in txt, f"Missing '{needle}' in {p}"
+          lines, out, hooked = txt.splitlines(True), [], False
+          for ln in lines:
+              out.append(ln)
+              if needle in ln and not hooked:
+                  out.append('\t$(hide) TWRP_TRIM_UPX=1 bash device/infinix/X669C/fox_trim_callback.sh $(TARGET_RECOVERY_ROOT_OUT) --first-call\n')
+                  hooked = True
+          assert hooked
+          open(p, 'w').write(''.join(out))
+          PYEOF
+          sed -i 's/--os_version \$(PLATFORM_VERSION_LAST_STABLE)/--os_version 12.0.0/g; s/--os_version \$(PLATFORM_VERSION)/--os_version 12.0.0/g' "$MK"
           sed -i 's/--os_patch_level \$(PLATFORM_SECURITY_PATCH)/--os_patch_level 2025-01/g' "$MK"
+          grep -n -E "COMPRESSION_COMMAND := /usr/bin/pigz|fox_trim_callback|--os_version|--os_patch_level" "$MK"
           grep -rl "twrpfastboot=1" "$ROOT/bootable" "$ROOT/build" 2>/dev/null | xargs -r sed -i 's/twrpfastboot=1//g' || true
 
       - name: Install Infinix X669C device tree
